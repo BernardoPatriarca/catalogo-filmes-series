@@ -1,0 +1,116 @@
+<p-dialog
+  [visible]="visivel()"
+  (visibleChange)="onVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [dismissableMask]="true"
+  [style]="{ width: '46rem' }"
+  [breakpoints]="{ '700px': 'calc(100vw - 2rem)' }"
+  [header]="cabecalho()"
+>
+  <form [formGroup]="form" (ngSubmit)="save()" class="dialog-form">
+    <div class="form-grid">
+      <div class="field-full">
+        <label for="titulo">Título</label>
+        <input pInputText id="titulo" formControlName="titulo" style="width: 100%" />
+        @if (form.controls.titulo.invalid && form.controls.titulo.touched) {
+          <small class="p-error">O título é obrigatório.</small>
+        }
+      </div>
+
+      <div>
+        <label for="tituloOriginal">Título original</label>
+        <input pInputText id="tituloOriginal" formControlName="tituloOriginal" style="width: 100%" />
+      </div>
+
+      <div>
+        <label for="tipo">Tipo</label>
+        <p-select id="tipo" formControlName="tipo" [options]="tipoOptions" optionLabel="label" optionValue="value" style="width: 100%" />
+      </div>
+
+      <div class="field-full">
+        <label for="sinopse">Sinopse</label>
+        <textarea pTextarea id="sinopse" formControlName="sinopse" rows="3" style="width: 100%"></textarea>
+      </div>
+
+      <div>
+        <label for="anoLancamento">Ano de lançamento</label>
+        <p-inputnumber id="anoLancamento" formControlName="anoLancamento" [useGrouping]="false" style="width: 100%" />
+      </div>
+
+      @if (form.controls.tipo.value === 'FILME') {
+        <div>
+          <label for="duracaoMinutos">Duração (min)</label>
+          <p-inputnumber id="duracaoMinutos" formControlName="duracaoMinutos" [useGrouping]="false" style="width: 100%" />
+        </div>
+      } @else {
+        <div>
+          <label for="numTemporadas">Nº de temporadas</label>
+          <p-inputnumber id="numTemporadas" formControlName="numTemporadas" [useGrouping]="false" style="width: 100%" />
+        </div>
+        <div>
+          <label for="numEpisodios">Nº de episódios</label>
+          <p-inputnumber id="numEpisodios" formControlName="numEpisodios" [useGrouping]="false" style="width: 100%" />
+        </div>
+      }
+
+      <div class="field-full">
+        <label for="posterUrl">URL do pôster (vertical, 2:3)</label>
+        <input pInputText id="posterUrl" formControlName="posterUrl" placeholder="https://..." style="width: 100%" />
+      </div>
+
+      <div class="field-full">
+        <label for="backdropUrl">URL da imagem de fundo (horizontal)</label>
+        <input pInputText id="backdropUrl" formControlName="backdropUrl" placeholder="https://..." style="width: 100%" />
+        <small class="field-hint">Usada no destaque da página inicial e no topo do detalhe (16:9).</small>
+      </div>
+
+      <div class="field-full">
+        <label for="generoIds">Gêneros</label>
+        <p-multiSelect
+          id="generoIds"
+          formControlName="generoIds"
+          [options]="generos()"
+          optionLabel="nome"
+          optionValue="id"
+          placeholder="Selecione ao menos um gênero"
+          style="width: 100%"
+        />
+        @if (form.controls.generoIds.invalid && form.controls.generoIds.touched) {
+          <small class="p-error">É necessário selecionar ao menos um gênero.</small>
+        }
+      </div>
+
+      <div class="field-full">
+        <label>Elenco</label>
+        @for (row of elenco.controls; track row; let i = $index) {
+          <div [formGroup]="$any(row)" class="elenco-row">
+            <p-select
+              formControlName="pessoaId"
+              [options]="pessoas()"
+              optionLabel="nome"
+              optionValue="id"
+              placeholder="Pessoa"
+              style="flex: 1"
+            />
+            <p-select
+              formControlName="papel"
+              [options]="papelOptions"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Papel"
+              style="width: 10rem"
+            />
+            <p-button icon="pi pi-times" severity="secondary" [text]="true" type="button" ariaLabel="Remover pessoa" (onClick)="removeElencoRow(i)" />
+          </div>
+        }
+        <p-button label="Adicionar pessoa" icon="pi pi-plus" severity="secondary" [outlined]="true" type="button" (onClick)="addElencoRow()" />
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" type="button" (onClick)="fechar()" />
+      <p-button label="Salvar" type="submit" [loading]="saving()" />
+    </div>
+  </form>
+</p-dialog>

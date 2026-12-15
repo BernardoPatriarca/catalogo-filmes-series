@@ -1,165 +1,172 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormArray, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 import { Paginator, PaginatorState } from 'primeng/paginator';
-import { Button } from 'primeng/button';
-import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
-import { Textarea } from 'primeng/textarea';
 import { InputNumber } from 'primeng/inputnumber';
 import { Select } from 'primeng/select';
-import { MultiSelect } from 'primeng/multiselect';
-import { Tag } from 'primeng/tag';
-import { Skeleton } from 'primeng/skeleton';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 import { TituloService } from '../../../core/services/titulo.service';
 import { GeneroService } from '../../../core/services/genero.service';
-import { PessoaService } from '../../../core/services/pessoa.service';
 import { Genero } from '../../../core/models/genero.model';
-import { Pessoa } from '../../../core/models/pessoa.model';
-import { TituloDetalhe, TituloFiltro, TituloListItem, TituloRequest } from '../../../core/models/titulo.model';
-import { PapelPessoa, TipoTitulo } from '../../../core/models/enums';
-
-const TIPO_OPTIONS: { label: string; value: TipoTitulo }[] = [
-  { label: 'Filme', value: 'FILME' },
-  { label: 'Série', value: 'SERIE' },
-];
-
-const PAPEL_OPTIONS: { label: string; value: PapelPessoa }[] = [
-  { label: 'Ator', value: 'ATOR' },
-  { label: 'Diretor', value: 'DIRETOR' },
-  { label: 'Roteirista', value: 'ROTEIRISTA' },
-];
+import { TituloFiltro, TituloListItem } from '../../../core/models/titulo.model';
+import { TipoTitulo } from '../../../core/models/enums';
+import { CardTitulo } from '../../../shared/card-titulo/card-titulo';
+import { TituloFormService } from '../../../shared/titulo-form/titulo-form.service';
 
 const SORT_OPTIONS: { label: string; value: string }[] = [
   { label: 'Título', value: 'titulo' },
-  { label: 'Ano', value: 'anoLancamento' },
+  { label: 'Ano de lançamento', value: 'anoLancamento' },
   { label: 'Nota média', value: 'notaMedia' },
+  { label: 'Mais avaliados', value: 'totalAvaliacoes' },
+  { label: 'Adicionados recentemente', value: 'createdAt' },
 ];
+
+const NOTA_OPTIONS = [9, 8, 7, 6, 5].map((n) => ({ label: `${n} ou mais`, value: n }));
+
+const TIPOS: TipoTitulo[] = ['FILME', 'SERIE'];
 
 @Component({
   selector: 'app-titulo-list',
-  imports: [
-    ReactiveFormsModule,
-    FormsModule,
-    Paginator,
-    Button,
-    Dialog,
-    InputText,
-    Textarea,
-    InputNumber,
-    Select,
-    MultiSelect,
-    Tag,
-    Skeleton,
-  ],
+  imports: [ReactiveFormsModule, Paginator, InputText, InputNumber, Select, CardTitulo],
   templateUrl: './titulo-list.html',
 })
 export class TituloList implements OnInit {
   private readonly tituloService = inject(TituloService);
   private readonly generoService = inject(GeneroService);
-  private readonly pessoaService = inject(PessoaService);
+  private readonly tituloForm = inject(TituloFormService);
   private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly tipoOptions = TIPO_OPTIONS;
-  protected readonly papelOptions = PAPEL_OPTIONS;
   protected readonly sortOptions = SORT_OPTIONS;
+  protected readonly notaOptions = NOTA_OPTIONS;
 
   protected readonly titulos = signal<TituloListItem[]>([]);
   protected readonly totalRecords = signal(0);
-  protected readonly loading = signal(false);
+  protected readonly loading = signal(true);
   protected readonly generos = signal<Genero[]>([]);
-  protected readonly pessoas = signal<Pessoa[]>([]);
-
-  protected readonly dialogVisible = signal(false);
-  protected readonly saving = signal(false);
   protected readonly filtersOpen = signal(false);
   protected readonly exporting = signal(false);
-  private editingId: number | null = null;
 
-  protected readonly rows = 12;
+  protected readonly rows = 18;
   protected readonly skeletonItems = Array.from({ length: 12 }, (_, i) => i);
   protected readonly first = signal(0);
-  protected readonly sortField = signal('titulo');
-  protected readonly sortDirection = signal<'asc' | 'desc'>('asc');
 
-  protected readonly filterForm = this.fb.nonNullable.group({
-    titulo: [''],
-    generoId: this.fb.control<number | null>(null),
+  /** Filtros, ordenação e página vivem na URL (query params): o "Ver tudo" das fileiras e a busca da top bar usam isso. */
+  protected readonly filterForm = this.fb.group({
+    titulo: this.fb.nonNullable.control(''),
     tipo: this.fb.control<TipoTitulo | null>(null),
+    generoId: this.fb.control<number | null>(null),
     ano: this.fb.control<number | null>(null),
     notaMin: this.fb.control<number | null>(null),
+    sort: this.fb.nonNullable.control('titulo'),
+    direction: this.fb.nonNullable.control<'asc' | 'desc'>('asc'),
   });
-
-  protected readonly form = this.fb.nonNullable.group({
-    titulo: ['', [Validators.required, Validators.maxLength(255)]],
-    tituloOriginal: this.fb.control<string | null>(null),
-    tipo: this.fb.control<TipoTitulo>('FILME', { nonNullable: true, validators: Validators.required }),
-    sinopse: this.fb.control<string | null>(null),
-    anoLancamento: this.fb.control<number | null>(null, Validators.required),
-    duracaoMinutos: this.fb.control<number | null>(null),
-    numTemporadas: this.fb.control<number | null>(null),
-    numEpisodios: this.fb.control<number | null>(null),
-    posterUrl: this.fb.control<string | null>(null),
-    generoIds: this.fb.nonNullable.control<number[]>([], Validators.required),
-    elenco: this.fb.array<ReturnType<TituloList['criarElencoGroup']>>([]),
-  });
-
-  get elenco(): FormArray {
-    return this.form.controls.elenco;
-  }
 
   ngOnInit(): void {
     this.generoService.listAll().subscribe((data) => this.generos.set(data));
-    this.pessoaService.search().subscribe((data) => this.pessoas.set(data));
 
-    const generoIdParam = this.route.snapshot.queryParamMap.get('generoId');
-    if (generoIdParam) {
-      this.filterForm.patchValue({ generoId: Number(generoIdParam) }, { emitEvent: false });
-    }
-
-    this.filterForm.valueChanges.subscribe(() => {
-      this.first.set(0);
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.aplicarParams(params);
       this.reload();
     });
-    this.reload();
+
+    // Texto da busca espera o usuário parar de digitar; os demais filtros aplicam na hora.
+    this.filterForm.controls.titulo.valueChanges
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.irParaUrl(0));
+
+    this.tituloForm.salvo$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());
+  }
+
+  private aplicarParams(params: ParamMap): void {
+    const numero = (chave: string) => {
+      const v = params.get(chave);
+      return v !== null && v !== '' && !isNaN(Number(v)) ? Number(v) : null;
+    };
+    const tipo = params.get('tipo') as TipoTitulo | null;
+    const sort = params.get('sort');
+    const tituloUrl = params.get('titulo') ?? '';
+    const tituloAtual = this.filterForm.controls.titulo.value;
+    this.filterForm.setValue(
+      {
+        // Mantém o que está sendo digitado (ex.: espaço no fim) quando a URL é a mesma busca.
+        titulo: tituloAtual.trim() === tituloUrl ? tituloAtual : tituloUrl,
+        tipo: tipo && TIPOS.includes(tipo) ? tipo : null,
+        generoId: numero('generoId'),
+        ano: numero('ano'),
+        notaMin: numero('notaMin'),
+        sort: sort && SORT_OPTIONS.some((o) => o.value === sort) ? sort : 'titulo',
+        direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
+      },
+      { emitEvent: false },
+    );
+    this.first.set((numero('page') ?? 0) * this.rows);
+  }
+
+  /** Escreve o estado atual dos filtros na URL; a assinatura de queryParamMap recarrega a lista. */
+  private irParaUrl(page: number): void {
+    const f = this.filterForm.getRawValue();
+    const queryParams: Record<string, string | number> = {};
+    if (f.titulo.trim()) queryParams['titulo'] = f.titulo.trim();
+    if (f.tipo) queryParams['tipo'] = f.tipo;
+    if (f.generoId) queryParams['generoId'] = f.generoId;
+    if (f.ano) queryParams['ano'] = f.ano;
+    if (f.notaMin !== null) queryParams['notaMin'] = f.notaMin;
+    if (f.sort !== 'titulo' || f.direction !== 'asc') {
+      queryParams['sort'] = f.sort;
+      queryParams['direction'] = f.direction;
+    }
+    if (page > 0) queryParams['page'] = page;
+    this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
+  }
+
+  aplicarFiltros(): void {
+    this.irParaUrl(0);
+  }
+
+  selecionarTipo(tipo: TipoTitulo | null): void {
+    this.filterForm.controls.tipo.setValue(tipo, { emitEvent: false });
+    this.irParaUrl(0);
   }
 
   onPageChange(event: PaginatorState): void {
-    this.first.set(event.first ?? 0);
-    this.reload();
-  }
-
-  onSortChange(): void {
-    this.first.set(0);
-    this.reload();
+    this.irParaUrl(Math.floor((event.first ?? 0) / this.rows));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   toggleSortDirection(): void {
-    this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
-    this.first.set(0);
-    this.reload();
+    const atual = this.filterForm.controls.direction.value;
+    this.filterForm.controls.direction.setValue(atual === 'asc' ? 'desc' : 'asc', { emitEvent: false });
+    this.irParaUrl(0);
   }
 
   limparFiltros(): void {
-    this.filterForm.reset({ titulo: '', generoId: null, tipo: null, ano: null, notaMin: null });
+    this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+  }
+
+  temFiltros(): boolean {
+    const f = this.filterForm.getRawValue();
+    return !!(f.titulo || f.tipo || f.generoId || f.ano || f.notaMin !== null);
   }
 
   private filtroAtual(): TituloFiltro {
-    const filtros = this.filterForm.getRawValue();
+    const f = this.filterForm.getRawValue();
     return {
-      titulo: filtros.titulo || undefined,
-      generoId: filtros.generoId ?? undefined,
-      tipo: filtros.tipo ?? undefined,
-      ano: filtros.ano ?? undefined,
-      notaMin: filtros.notaMin ?? undefined,
-      sort: this.sortField(),
-      direction: this.sortDirection(),
+      titulo: f.titulo || undefined,
+      generoId: f.generoId ?? undefined,
+      tipo: f.tipo ?? undefined,
+      ano: f.ano ?? undefined,
+      notaMin: f.notaMin ?? undefined,
+      sort: f.sort,
+      direction: f.direction,
     };
   }
 
@@ -181,8 +188,12 @@ export class TituloList implements OnInit {
     });
   }
 
-  verDetalhe(titulo: TituloListItem): void {
-    this.router.navigate(['/titulos', titulo.id]);
+  openNew(): void {
+    this.tituloForm.abrirNovo();
+  }
+
+  openEdit(item: TituloListItem): void {
+    this.tituloForm.abrirEdicao(item.id);
   }
 
   exportarCsv(): void {
@@ -219,112 +230,13 @@ export class TituloList implements OnInit {
     link.click();
     URL.revokeObjectURL(url);
 
-    this.messageService.add({ severity: 'success', summary: 'Exportado!', detail: `${itens.length} título(s) baixado(s) em CSV` });
+    this.messageService.add({ severity: 'success', summary: 'Exportado', detail: `${itens.length} título(s) baixado(s) em CSV` });
   }
 
-  openNew(): void {
-    this.editingId = null;
-    this.form.reset({
-      titulo: '',
-      tituloOriginal: null,
-      tipo: 'FILME',
-      sinopse: null,
-      anoLancamento: null,
-      duracaoMinutos: null,
-      numTemporadas: null,
-      numEpisodios: null,
-      posterUrl: null,
-      generoIds: [],
-    });
-    this.elenco.clear();
-    this.dialogVisible.set(true);
-  }
-
-  openEdit(item: TituloListItem, event?: Event): void {
-    event?.stopPropagation();
-    this.editingId = item.id;
-    this.tituloService.getById(item.id).subscribe((titulo: TituloDetalhe) => {
-      this.form.reset({
-        titulo: titulo.titulo,
-        tituloOriginal: titulo.tituloOriginal,
-        tipo: titulo.tipo,
-        sinopse: titulo.sinopse,
-        anoLancamento: titulo.anoLancamento,
-        duracaoMinutos: titulo.duracaoMinutos,
-        numTemporadas: titulo.numTemporadas,
-        numEpisodios: titulo.numEpisodios,
-        posterUrl: titulo.posterUrl,
-        generoIds: titulo.generos.map((g) => g.id),
-      });
-      this.elenco.clear();
-      titulo.elenco.forEach((tp) =>
-        this.elenco.push(this.criarElencoGroup(tp.pessoaId, tp.papel)),
-      );
-      this.dialogVisible.set(true);
-    });
-  }
-
-  private criarElencoGroup(pessoaId: number | null = null, papel: PapelPessoa | null = null) {
-    return this.fb.group({
-      pessoaId: this.fb.control<number | null>(pessoaId, Validators.required),
-      papel: this.fb.control<PapelPessoa | null>(papel, Validators.required),
-    });
-  }
-
-  addElencoRow(): void {
-    this.elenco.push(this.criarElencoGroup());
-  }
-
-  removeElencoRow(index: number): void {
-    this.elenco.removeAt(index);
-  }
-
-  save(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-    this.saving.set(true);
-    const raw = this.form.getRawValue();
-    const dto: TituloRequest = {
-      titulo: raw.titulo,
-      tituloOriginal: raw.tituloOriginal,
-      tipo: raw.tipo,
-      sinopse: raw.sinopse,
-      anoLancamento: raw.anoLancamento as number,
-      duracaoMinutos: raw.duracaoMinutos,
-      numTemporadas: raw.numTemporadas,
-      numEpisodios: raw.numEpisodios,
-      posterUrl: raw.posterUrl,
-      generoIds: raw.generoIds,
-      elenco: raw.elenco.map((e: any) => ({ pessoaId: e.pessoaId, papel: e.papel })),
-    };
-
-    const request = this.editingId
-      ? this.tituloService.update(this.editingId, dto)
-      : this.tituloService.create(dto);
-
-    request.subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.dialogVisible.set(false);
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Tudo certo!',
-          detail: this.editingId ? 'As alterações foram salvas' : `"${dto.titulo}" já faz parte do catálogo`,
-        });
-        this.reload();
-      },
-      error: () => this.saving.set(false),
-    });
-  }
-
-  confirmDelete(item: TituloListItem, event?: Event): void {
-    event?.stopPropagation();
+  confirmDelete(item: TituloListItem): void {
     this.confirmationService.confirm({
       header: 'Remover título',
       message: `Tem certeza que deseja remover "${item.titulo}"? Essa ação não pode ser desfeita.`,
-      icon: 'pi pi-exclamation-triangle',
       acceptButtonProps: { severity: 'danger', label: 'Remover' },
       rejectButtonProps: { severity: 'secondary', label: 'Cancelar', outlined: true },
       accept: () => this.delete(item),

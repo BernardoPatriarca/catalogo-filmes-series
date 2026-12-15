@@ -1,0 +1,65 @@
+@if (!vazia()) {
+  <section class="fileira" [attr.aria-labelledby]="tituloId">
+    <div class="fileira-head">
+      <h2 class="fileira-titulo" [id]="tituloId">{{ titulo() }}</h2>
+      @if (verTudo(); as params) {
+        <a class="fileira-link" routerLink="/titulos" [queryParams]="params">
+          Ver tudo <i class="pi pi-angle-right" aria-hidden="true"></i><span class="sr-only">: {{ titulo() }}</span>
+        </a>
+      }
+    </div>
+
+    <div class="fileira-corpo">
+      @if (itens(); as lista) {
+        <button type="button" class="seta seta-esq" [class.is-visible]="podeVoltar()" [attr.tabindex]="podeVoltar() ? 0 : -1"
+          [attr.aria-hidden]="!podeVoltar()" [attr.aria-label]="'Voltar na fileira ' + titulo()" (click)="rolar(-1)">
+          <i class="pi pi-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        <div #trilho class="trilho" [class.trilho-top10]="variante() === 'top10'" (scroll)="atualizarSetas()">
+          @for (item of lista; track item.id; let i = $index) {
+            @if (variante() === 'top10') {
+              <div class="top-item">
+                <span class="top-num" aria-hidden="true">{{ i + 1 }}</span>
+                <a class="poster" [routerLink]="['/titulos', item.id]"
+                  [attr.aria-label]="(i + 1) + 'º lugar: ' + item.titulo + (item.notaMedia !== null ? ', nota ' + item.notaMedia : '')">
+                  <app-imagem-titulo [src]="item.posterUrl" [titulo]="item.titulo" sizes="(max-width: 600px) 30vw, 150px" />
+                </a>
+              </div>
+            } @else {
+              <a class="poster" [routerLink]="['/titulos', item.id]"
+                [attr.aria-label]="item.titulo + ', ' + (item.tipo === 'SERIE' ? 'série' : 'filme') + ', ' + subtitulo(item)">
+                <app-imagem-titulo [src]="item.posterUrl" [titulo]="item.titulo" sizes="(max-width: 600px) 40vw, 210px" />
+                @if (item.tipo === 'SERIE') {
+                  <span class="tag tag-brand tipo-badge" aria-hidden="true">Série</span>
+                } @else {
+                  <span class="tag tag-outline tipo-badge" aria-hidden="true">Filme</span>
+                }
+                <span class="poster-info" aria-hidden="true">
+                  <span class="poster-nome">{{ item.titulo }}</span>
+                  <span class="poster-sub">
+                    @if (item.notaMedia !== null) {
+                      <span class="rating"><i class="pi pi-star-fill"></i>{{ item.notaMedia }}</span>
+                    }
+                    {{ subtitulo(item) }}
+                  </span>
+                </span>
+              </a>
+            }
+          }
+        </div>
+
+        <button type="button" class="seta seta-dir" [class.is-visible]="podeAvancar()" [attr.tabindex]="podeAvancar() ? 0 : -1"
+          [attr.aria-hidden]="!podeAvancar()" [attr.aria-label]="'Avançar na fileira ' + titulo()" (click)="rolar(1)">
+          <i class="pi pi-chevron-right" aria-hidden="true"></i>
+        </button>
+      } @else {
+        <div class="trilho" [class.trilho-top10]="variante() === 'top10'" aria-busy="true" aria-label="Carregando">
+          @for (i of skeleton; track i) {
+            <div class="poster poster-skeleton"></div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}

@@ -1,0 +1,53 @@
+// Catálogo — tokens em SCSS (espelham tokens.css)
+
+$brand-red: #E50914;
+$brand-red-hover: #F6121D;
+$brand-red-pressed: #B20710;
+$brand-red-deep: #831010;
+
+$surface-page: #141414;
+$surface-sunken: #0B0B0B;
+$surface-card: #1C1C1C;
+$surface-raised: #252525;
+$surface-hover: #2F2F2F;
+$surface-border: #2E2E2E;
+$surface-border-strong: #454545;
+
+$text-strong: #FFFFFF;
+$text-body: #E5E5E5;
+$text-muted: #B3B3B3;
+$text-subtle: #808080;
+
+$rating: #F5B50A;
+$success: #46D369;
+$warning: #E8A33D;
+$danger: #E5484D;
+$info: #5B9BF0;
+
+$font-brand: 'Anton', 'Bebas Neue', Impact, sans-serif;
+$font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 8px;
+
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 992px;
+$bp-xl: 1400px;
+
+@mixin poster-hover {
+  transition: transform 250ms cubic-bezier(0.2, 0, 0, 1), box-shadow 250ms cubic-bezier(0.2, 0, 0, 1);
+
+  &:hover,
+  &:focus-visible {
+    transform: scale(1.06);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid $text-strong;
+  outline-offset: 2px;
+}

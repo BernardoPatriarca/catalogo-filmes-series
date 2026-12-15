@@ -1,175 +1,200 @@
 @if (titulo(); as t) {
-  <div class="detail-hero">
-    <div class="detail-hero-overlay">
-      <div class="page-container">
-        <a routerLink="/titulos" class="back-link"><i class="pi pi-arrow-left"></i> Voltar</a>
+  <section class="detail-hero" [class.sem-backdrop]="!t.backdropUrl" aria-labelledby="titulo-nome">
+    @if (t.backdropUrl) {
+      <div class="detail-art" aria-hidden="true">
+        <app-imagem-titulo [src]="t.backdropUrl" [titulo]="t.titulo" alt="" tipo="backdrop" sizes="100vw" [prioridade]="true" />
+      </div>
+    }
 
-        <div class="grid align-items-end">
-          <div class="col-12 sm:col-5 md:col-3">
-            @if (t.posterUrl) {
-              <img [src]="t.posterUrl" [alt]="t.titulo" class="detail-poster-img" />
-            } @else {
-              <div class="detail-poster-img poster-placeholder"><i class="pi pi-image"></i></div>
+    <div class="detail-hero-inner">
+      <div class="poster detail-poster">
+        <app-imagem-titulo [src]="t.posterUrl" [titulo]="t.titulo" [alt]="'Pôster de ' + t.titulo" sizes="(max-width: 900px) 140px, 220px" [prioridade]="true" />
+      </div>
+
+      <div class="detail-info">
+        <a routerLink="/titulos" class="back-link"><i class="pi pi-angle-left" aria-hidden="true"></i> Filmes & Séries</a>
+        <h1 class="detail-title" id="titulo-nome">{{ t.titulo }}</h1>
+        @if (t.tituloOriginal && t.tituloOriginal !== t.titulo) {
+          <p class="detail-original">{{ t.tituloOriginal }} · título original</p>
+        }
+
+        <div class="meta detail-meta">
+          @if (t.notaMedia !== null) {
+            <span class="rating"><i class="pi pi-star-fill" aria-hidden="true"></i><span class="sr-only">Nota </span>{{ t.notaMedia }}</span>
+            <span>({{ t.totalAvaliacoes }} {{ t.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }})</span>
+          } @else {
+            <span>Sem avaliações</span>
+          }
+          <span class="dot" aria-hidden="true"></span>
+          <span>{{ t.anoLancamento }}</span>
+          <span class="tag tag-outline">{{ t.tipo === 'SERIE' ? 'Série' : 'Filme' }}</span>
+          @if (duracaoOuTemporadas(t); as dur) {
+            <span>{{ dur }}</span>
+          }
+          @if (t.tipo === 'SERIE' && t.numEpisodios) {
+            <span>{{ t.numEpisodios }} episódios</span>
+          }
+        </div>
+
+        @if (t.generos.length) {
+          <div class="detail-generos">
+            @for (g of t.generos; track g.id) {
+              <a class="tag" routerLink="/titulos" [queryParams]="{ generoId: g.id }">{{ g.nome }}</a>
             }
           </div>
+        }
 
-          <div class="col-12 sm:col-7 md:col-9">
-            <div class="flex align-items-start justify-content-between gap-3 flex-wrap">
-              <div>
-                <p-tag [value]="t.tipo === 'FILME' ? 'Filme' : 'Série'" [severity]="t.tipo === 'FILME' ? 'info' : 'warn'" class="mb-2" />
-                <h1 class="m-0">{{ t.titulo }}</h1>
-                @if (t.tituloOriginal && t.tituloOriginal !== t.titulo) {
-                  <p class="stat-label mt-1 mb-0">{{ t.tituloOriginal }}</p>
-                }
-              </div>
-              <p-button icon="pi pi-trash" label="Excluir" severity="danger" [outlined]="true" (onClick)="confirmDeleteTitulo()" />
-            </div>
-
-            <div class="detail-meta">
-              <span><i class="pi pi-calendar"></i> {{ t.anoLancamento }}</span>
-              @if (t.duracaoMinutos) {
-                <span><i class="pi pi-clock"></i> {{ t.duracaoMinutos }} min</span>
-              }
-              @if (t.numTemporadas) {
-                <span><i class="pi pi-list"></i> {{ t.numTemporadas }} temporada(s), {{ t.numEpisodios }} episódio(s)</span>
-              }
-              @if (t.notaMedia !== null) {
-                <span class="top5-nota detail-nota"><i class="pi pi-star-fill"></i>{{ t.notaMedia }} <span class="stat-label">({{ t.totalAvaliacoes }} avaliações)</span></span>
-              } @else {
-                <span class="stat-label">Sem avaliações ainda</span>
-              }
-            </div>
-
-            <div class="detail-genres">
-              @for (g of t.generos; track g.id) {
-                <p-tag [value]="g.nome" severity="secondary" class="genre-tag" />
-              }
-            </div>
-          </div>
+        <div class="detail-actions">
+          <button type="button" class="btn btn-light btn-lg" (click)="irParaAvaliacao()">
+            <i class="pi pi-star-fill" aria-hidden="true"></i> Avaliar
+          </button>
+          <button type="button" class="btn btn-ghost btn-lg" (click)="editar()">
+            <i class="pi pi-pencil" aria-hidden="true"></i> Editar
+          </button>
+          <button type="button" class="btn btn-danger btn-lg" (click)="confirmDeleteTitulo()">
+            <i class="pi pi-trash" aria-hidden="true"></i> Excluir
+          </button>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="page-container">
-    <div class="grid">
-      <div class="col-12 md:col-8">
-        @if (t.sinopse) {
-          <p-card header="Sinopse" styleClass="mb-3">
-            <p class="detail-sinopse m-0">{{ t.sinopse }}</p>
-          </p-card>
-        }
+  <div class="detail-body">
+    <div class="detail-main">
+      <section aria-labelledby="sec-sinopse">
+        <h2 class="section-title" id="sec-sinopse">Sinopse</h2>
+        <p class="synopsis">{{ t.sinopse || 'Sem sinopse cadastrada.' }}</p>
+      </section>
 
-        <p-card header="Avaliações">
-          <form [formGroup]="avaliacaoForm" (ngSubmit)="enviarAvaliacao()" class="review-form">
-            <div class="grid">
-              <div class="col-12 sm:col-6">
-                <label for="nomeAvaliador">Seu nome</label>
-                <input pInputText id="nomeAvaliador" formControlName="nomeAvaliador" class="w-full mt-1" />
-              </div>
-              <div class="col-12 sm:col-6">
-                <label>Nota</label>
-                <div class="mt-1">
-                  <p-rating formControlName="nota" [stars]="10" />
-                </div>
-              </div>
-              <div class="col-12">
-                <label for="comentario">Comentário</label>
-                <textarea pTextarea id="comentario" formControlName="comentario" rows="2" class="w-full mt-1"></textarea>
-              </div>
+      @if (equipe().length) {
+        <section aria-labelledby="sec-elenco">
+          <h2 class="section-title" id="sec-elenco">Elenco e equipe</h2>
+          <ul class="cast">
+            @for (p of equipe(); track p.pessoaId + p.papel) {
+              <li>
+                <a class="person" [routerLink]="['/pessoas', p.pessoaId]">
+                  <span class="avatar" aria-hidden="true">
+                    @if (p.fotoUrl) {
+                      <img [src]="p.fotoUrl" alt="" loading="lazy" />
+                    } @else {
+                      {{ iniciais(p.nome) }}
+                    }
+                  </span>
+                  <span class="name">{{ p.nome }}</span>
+                  <span class="role">{{ rotuloPapel(p) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section #secaoAvaliar id="avaliar" class="secao-avaliacoes" aria-labelledby="sec-avaliacoes">
+        <h2 class="section-title" id="sec-avaliacoes">Avaliações</h2>
+
+        <form [formGroup]="avaliacaoForm" (ngSubmit)="enviarAvaliacao()" class="review-box">
+          <div class="review-row">
+            <div class="review-field">
+              <label for="nomeAvaliador" class="sr-only">Seu nome</label>
+              <input #campoNome pInputText id="nomeAvaliador" formControlName="nomeAvaliador" placeholder="Seu nome" />
+              @if (avaliacaoForm.controls.nomeAvaliador.invalid && avaliacaoForm.controls.nomeAvaliador.touched) {
+                <small class="p-error">Informe seu nome.</small>
+              }
             </div>
-            <div class="flex justify-content-end mt-2">
-              <p-button label="Enviar avaliação" type="submit" icon="pi pi-send" [loading]="submitting()" />
+            <div class="review-field">
+              <div class="review-nota">
+                <span id="rotulo-nota">Nota</span>
+                <p-rating formControlName="nota" [stars]="10" ariaLabelledBy="rotulo-nota" />
+                @if (avaliacaoForm.controls.nota.value !== null) {
+                  <span class="review-nota-valor">{{ avaliacaoForm.controls.nota.value }}/10</span>
+                }
+              </div>
+              @if (avaliacaoForm.controls.nota.invalid && avaliacaoForm.controls.nota.touched) {
+                <small class="p-error">Escolha uma nota.</small>
+              }
             </div>
-          </form>
+          </div>
+          <label for="comentario" class="sr-only">Comentário</label>
+          <textarea pTextarea id="comentario" formControlName="comentario" rows="3" placeholder="Escreva um comentário (opcional)"></textarea>
+          <div class="review-submit">
+            <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+              @if (submitting()) {
+                <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              }
+              Publicar avaliação
+            </button>
+          </div>
+        </form>
 
-          @if (t.avaliacoes.length === 0) {
-            <p class="stat-label m-0">Nenhuma avaliação ainda. Seja o primeiro a avaliar!</p>
-          } @else {
-            <ul class="reviews-list">
-              @for (a of t.avaliacoes; track a.id) {
-                <li>
-                  <div class="review-header">
-                    <span class="review-avatar">{{ a.nomeAvaliador.charAt(0).toUpperCase() }}</span>
-                    <strong class="flex-1">{{ a.nomeAvaliador }}</strong>
-                    <span class="top5-nota"><i class="pi pi-star-fill"></i>{{ a.nota }}</span>
-                    <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="confirmDeleteAvaliacao(a.id)" />
+        @if (avaliacoes().length === 0) {
+          <p class="sem-avaliacoes">Ninguém avaliou este título ainda.</p>
+        } @else {
+          <ul class="reviews">
+            @for (a of avaliacoes(); track a.id) {
+              <li class="review">
+                <span class="ava" [style.background]="tomAvatar(a.nomeAvaliador)" aria-hidden="true">{{ a.nomeAvaliador.charAt(0).toUpperCase() }}</span>
+                <div>
+                  <div class="who">
+                    <b>{{ a.nomeAvaliador }}</b>
+                    <span class="rating"><i class="pi pi-star-fill" aria-hidden="true"></i><span class="sr-only">Nota </span>{{ a.nota }}</span>
+                    <time [attr.datetime]="a.dataAvaliacao">{{ tempoRelativo(a.dataAvaliacao) }}</time>
+                    <button type="button" class="review-excluir" [attr.aria-label]="'Remover avaliação de ' + a.nomeAvaliador"
+                      (click)="confirmDeleteAvaliacao(a.id)">
+                      <i class="pi pi-trash" aria-hidden="true"></i>
+                    </button>
                   </div>
                   @if (a.comentario) {
-                    <p class="review-comment">{{ a.comentario }}</p>
-                  }
-                  <span class="stat-label">{{ a.dataAvaliacao | date: 'dd/MM/yyyy HH:mm' }}</span>
-                </li>
-              }
-            </ul>
-          }
-        </p-card>
-      </div>
-
-      <div class="col-12 md:col-4">
-        @if (elencoPorPapel(t.elenco, 'DIRETOR').length > 0) {
-          <p-card header="Direção" styleClass="mb-3">
-            <div class="cast-list">
-              @for (p of elencoPorPapel(t.elenco, 'DIRETOR'); track p.pessoaId) {
-                <a class="cast-chip" [routerLink]="['/pessoas', p.pessoaId]">{{ p.nome }}</a>
-              }
-            </div>
-          </p-card>
-        }
-        @if (elencoPorPapel(t.elenco, 'ROTEIRISTA').length > 0) {
-          <p-card header="Roteiro" styleClass="mb-3">
-            <div class="cast-list">
-              @for (p of elencoPorPapel(t.elenco, 'ROTEIRISTA'); track p.pessoaId) {
-                <a class="cast-chip" [routerLink]="['/pessoas', p.pessoaId]">{{ p.nome }}</a>
-              }
-            </div>
-          </p-card>
-        }
-        @if (elencoPorPapel(t.elenco, 'ATOR').length > 0) {
-          <p-card header="Elenco">
-            <div class="cast-list">
-              @for (p of elencoPorPapel(t.elenco, 'ATOR'); track p.pessoaId) {
-                <a class="cast-chip" [routerLink]="['/pessoas', p.pessoaId]">{{ p.nome }}</a>
-              }
-            </div>
-          </p-card>
-        }
-      </div>
-    </div>
-
-    @if (relacionados().length > 0) {
-      <h2>Títulos parecidos</h2>
-      <div class="grid">
-        @for (item of relacionados(); track item.id) {
-          <div class="col-6 sm:col-4 md:col-3 xl:col-2">
-            <article class="titulo-card" (click)="verTitulo(item)">
-              <div class="titulo-card-poster-wrap">
-                @if (item.posterUrl) {
-                  <img [src]="item.posterUrl" [alt]="item.titulo" class="titulo-card-poster" />
-                } @else {
-                  <div class="titulo-card-poster titulo-card-poster-placeholder"><i class="pi pi-image"></i></div>
-                }
-                <span class="titulo-card-type-badge" [class.type-serie]="item.tipo === 'SERIE'">
-                  {{ item.tipo === 'FILME' ? 'Filme' : 'Série' }}
-                </span>
-              </div>
-              <div class="titulo-card-body">
-                <div class="titulo-card-title">{{ item.titulo }}</div>
-                <div class="titulo-card-meta">
-                  <span>{{ item.anoLancamento }}</span>
-                  @if (item.notaMedia !== null) {
-                    <span class="top5-nota"><i class="pi pi-star-fill"></i>{{ item.notaMedia }}</span>
+                    <p>{{ a.comentario }}</p>
                   }
                 </div>
-              </div>
-            </article>
-          </div>
+              </li>
+            }
+          </ul>
         }
-      </div>
-    }
+      </section>
+    </div>
+
+    <aside aria-labelledby="sec-ficha">
+      <h2 class="section-title" id="sec-ficha">Ficha técnica</h2>
+      <dl class="kv">
+        @if (nomesPorPapel('DIRETOR'); as v) {
+          <div><dt>Direção:</dt> <dd>{{ v }}</dd></div>
+        }
+        @if (nomesPorPapel('ROTEIRISTA'); as v) {
+          <div><dt>Roteiro:</dt> <dd>{{ v }}</dd></div>
+        }
+        @if (nomesPorPapel('ATOR'); as v) {
+          <div><dt>Elenco:</dt> <dd>{{ v }}</dd></div>
+        }
+        @if (t.generos.length) {
+          <div><dt>Gêneros:</dt> <dd>{{ generosTexto() }}</dd></div>
+        }
+        <div><dt>Lançamento:</dt> <dd>{{ t.anoLancamento }}</dd></div>
+        @if (t.tipo === 'FILME' && duracaoOuTemporadas(t); as dur) {
+          <div><dt>Duração:</dt> <dd>{{ dur }}</dd></div>
+        }
+        @if (t.tipo === 'SERIE') {
+          @if (t.numTemporadas) {
+            <div><dt>Temporadas:</dt> <dd>{{ t.numTemporadas }}</dd></div>
+          }
+          @if (t.numEpisodios) {
+            <div><dt>Episódios:</dt> <dd>{{ t.numEpisodios }}</dd></div>
+          }
+        }
+      </dl>
+    </aside>
   </div>
-} @else if (loading()) {
-  <div class="page-container">
-    <p class="stat-label"><i class="pi pi-spin pi-spinner"></i> Só um instante, buscando os detalhes...</p>
+
+  <div class="parecidos">
+    <app-fileira titulo="Títulos parecidos" [itens]="relacionados()" [verTudo]="verTudoParecidos()" />
   </div>
+} @else if (naoEncontrado()) {
+  <div class="page">
+    <div class="empty-state">
+      <p class="empty-state-text">Este título não existe ou foi removido.</p>
+      <a class="btn btn-outline" routerLink="/titulos">Ver Filmes & Séries</a>
+    </div>
+  </div>
+} @else {
+  <div class="detail-hero carregando" aria-busy="true" aria-label="Carregando título"></div>
 }

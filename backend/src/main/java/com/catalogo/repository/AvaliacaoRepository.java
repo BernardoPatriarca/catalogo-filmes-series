@@ -19,14 +19,12 @@ public class AvaliacaoRepository implements PanacheRepository<Avaliacao> {
     }
 
     public BigDecimal notaMediaDoTitulo(Long tituloId) {
-        BigDecimal media = getEntityManager()
+        // AVG sem avaliações devolve uma linha com valor nulo (findFirst() falharia com NPE).
+        Double media = getEntityManager()
                 .createQuery("SELECT AVG(a.nota) FROM Avaliacao a WHERE a.titulo.id = :tituloId", Double.class)
                 .setParameter("tituloId", tituloId)
-                .getResultStream()
-                .findFirst()
-                .map(v -> v == null ? null : BigDecimal.valueOf(v).setScale(1, RoundingMode.HALF_UP))
-                .orElse(null);
-        return media;
+                .getSingleResult();
+        return media == null ? null : BigDecimal.valueOf(media).setScale(1, RoundingMode.HALF_UP);
     }
 
     @SuppressWarnings("unchecked")

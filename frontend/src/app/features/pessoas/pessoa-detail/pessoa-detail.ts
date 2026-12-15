@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { CardTitulo } from '../../../shared/card-titulo/card-titulo';
 import { PessoaService } from '../../../core/services/pessoa.service';
 import { TituloService } from '../../../core/services/titulo.service';
 import { Pessoa } from '../../../core/models/pessoa.model';
@@ -7,12 +8,11 @@ import { TituloListItem } from '../../../core/models/titulo.model';
 
 @Component({
   selector: 'app-pessoa-detail',
-  imports: [RouterLink],
+  imports: [RouterLink, CardTitulo],
   templateUrl: './pessoa-detail.html',
 })
 export class PessoaDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly pessoaService = inject(PessoaService);
   private readonly tituloService = inject(TituloService);
 
@@ -35,7 +35,8 @@ export class PessoaDetail implements OnInit {
     });
   }
 
-  verDetalhe(titulo: TituloListItem): void {
-    this.router.navigate(['/titulos', titulo.id]);
+  iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/);
+    return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
   }
 }

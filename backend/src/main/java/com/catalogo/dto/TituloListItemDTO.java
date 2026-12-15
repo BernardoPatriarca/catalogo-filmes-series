@@ -12,6 +12,7 @@ public record TituloListItemDTO(
         TipoTitulo tipo,
         Integer anoLancamento,
         String posterUrl,
+        String backdropUrl,
         BigDecimal notaMedia,
         long totalAvaliacoes,
         List<String> generos

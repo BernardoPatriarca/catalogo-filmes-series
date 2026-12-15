@@ -15,12 +15,13 @@ import java.util.Set;
 @ApplicationScoped
 public class TituloRepository implements PanacheRepository<Titulo> {
 
-    private static final Set<String> CAMPOS_ORDENACAO_VALIDOS = Set.of("titulo", "anoLancamento", "notaMedia");
+    private static final Set<String> CAMPOS_ORDENACAO_VALIDOS = Set.of(
+            "titulo", "anoLancamento", "notaMedia", "totalAvaliacoes", "createdAt");
 
     public PanacheQuery<Titulo> search(String titulo, Long generoId, TipoTitulo tipo, Integer ano,
                                         BigDecimal notaMin, BigDecimal notaMax, Long pessoaId, Long excluirId,
                                         String sortField, boolean ascending, Page page) {
-        StringBuilder jpql = new StringBuilder("SELECT DISTINCT t FROM Titulo t LEFT JOIN t.generos g WHERE 1 = 1");
+        StringBuilder jpql = new StringBuilder("SELECT t FROM Titulo t WHERE 1 = 1");
         Map<String, Object> params = new HashMap<>();
 
         if (titulo != null && !titulo.isBlank()) {
@@ -28,7 +29,9 @@ public class TituloRepository implements PanacheRepository<Titulo> {
             params.put("titulo", titulo);
         }
         if (generoId != null) {
-            jpql.append(" AND g.id = :generoId");
+            // EXISTS em vez de JOIN: sem linhas duplicadas, então não precisa de DISTINCT
+            // (o PostgreSQL não aceita DISTINCT com ORDER BY por subconsulta).
+            jpql.append(" AND EXISTS (SELECT 1 FROM t.generos g WHERE g.id = :generoId)");
             params.put("generoId", generoId);
         }
         if (tipo != null) {
@@ -58,11 +61,15 @@ public class TituloRepository implements PanacheRepository<Titulo> {
 
         String campo = CAMPOS_ORDENACAO_VALIDOS.contains(sortField) ? sortField : "titulo";
         String direcao = ascending ? "ASC" : "DESC";
-        if ("notaMedia".equals(campo)) {
-            jpql.append(" ORDER BY COALESCE((SELECT AVG(a.nota) FROM Avaliacao a WHERE a.titulo = t), 0) ").append(direcao);
-        } else {
-            jpql.append(" ORDER BY t.").append(campo).append(" ").append(direcao);
+        switch (campo) {
+            case "notaMedia" -> jpql.append(" ORDER BY COALESCE((SELECT AVG(a.nota) FROM Avaliacao a WHERE a.titulo = t), 0) ")
+                    .append(direcao);
+            case "totalAvaliacoes" -> jpql.append(" ORDER BY (SELECT COUNT(a) FROM Avaliacao a WHERE a.titulo = t) ")
+                    .append(direcao);
+            default -> jpql.append(" ORDER BY t.").append(campo).append(" ").append(direcao);
         }
+        // Desempate estável para a paginação não repetir nem pular títulos com o mesmo valor.
+        jpql.append(", t.id ").append(direcao);
 
         PanacheQuery<Titulo> query = find(jpql.toString(), params);
         return page != null ? query.page(page) : query;

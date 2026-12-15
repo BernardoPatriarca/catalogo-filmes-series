@@ -7,8 +7,6 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -18,30 +16,16 @@ import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-import java.util.List;
 
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Tag(name = "Avaliações", description = "Avaliações (notas e comentários) de filmes e séries")
+// Listar e criar avaliações de um título ficam em TituloResource (/api/titulos/{id}/avaliacoes):
+// uma classe sem @Path não consegue atender URLs sob o @Path("/api/titulos") de outra classe.
 public class AvaliacaoResource {
 
     @Inject
     AvaliacaoService avaliacaoService;
-
-    @GET
-    @Path("/api/titulos/{tituloId}/avaliacoes")
-    @Operation(summary = "Lista as avaliações de um título")
-    public List<AvaliacaoDTO> listByTitulo(@PathParam("tituloId") Long tituloId) {
-        return avaliacaoService.listByTitulo(tituloId);
-    }
-
-    @POST
-    @Path("/api/titulos/{tituloId}/avaliacoes")
-    @Operation(summary = "Adiciona uma avaliação a um título")
-    public Response create(@PathParam("tituloId") Long tituloId, @Valid AvaliacaoRequestDTO dto) {
-        AvaliacaoDTO criada = avaliacaoService.create(tituloId, dto);
-        return Response.status(Response.Status.CREATED).entity(criada).build();
-    }
 
     @PUT
     @Path("/api/avaliacoes/{id}")

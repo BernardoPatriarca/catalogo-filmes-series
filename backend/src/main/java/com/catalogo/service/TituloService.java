@@ -149,6 +149,7 @@ public class TituloService {
                 titulo.getTipo(),
                 titulo.getAnoLancamento(),
                 titulo.getPosterUrl(),
+                titulo.getBackdropUrl(),
                 notaMedia,
                 totalAvaliacoes,
                 generos
@@ -180,6 +181,7 @@ public class TituloService {
                 titulo.getNumTemporadas(),
                 titulo.getNumEpisodios(),
                 titulo.getPosterUrl(),
+                titulo.getBackdropUrl(),
                 titulo.getCreatedAt(),
                 titulo.getUpdatedAt(),
                 generos,

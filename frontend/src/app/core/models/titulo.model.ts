@@ -9,6 +9,7 @@ export interface TituloListItem {
   tipo: TipoTitulo;
   anoLancamento: number;
   posterUrl: string | null;
+  backdropUrl: string | null;
   notaMedia: number | null;
   totalAvaliacoes: number;
   generos: string[];
@@ -32,6 +33,7 @@ export interface TituloDetalhe {
   numTemporadas: number | null;
   numEpisodios: number | null;
   posterUrl: string | null;
+  backdropUrl: string | null;
   createdAt: string;
   updatedAt: string;
   generos: Genero[];
@@ -56,6 +58,7 @@ export interface TituloRequest {
   numTemporadas: number | null;
   numEpisodios: number | null;
   posterUrl: string | null;
+  backdropUrl: string | null;
   generoIds: number[];
   elenco: ElencoRequest[];
 }

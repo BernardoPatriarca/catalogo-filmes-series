@@ -5,14 +5,13 @@ import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
-import { Skeleton } from 'primeng/skeleton';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PessoaService } from '../../core/services/pessoa.service';
 import { Pessoa } from '../../core/models/pessoa.model';
 
 @Component({
   selector: 'app-pessoa-list',
-  imports: [ReactiveFormsModule, RouterLink, Button, Dialog, InputText, Textarea, Skeleton],
+  imports: [ReactiveFormsModule, RouterLink, Button, Dialog, InputText, Textarea],
   templateUrl: './pessoa-list.html',
 })
 export class PessoaList implements OnInit {
@@ -53,6 +52,11 @@ export class PessoaList implements OnInit {
     this.editingId = null;
     this.form.reset({ nome: '', fotoUrl: null, biografia: null });
     this.dialogVisible.set(true);
+  }
+
+  iniciais(nome: string): string {
+    const partes = nome.trim().split(/\s+/);
+    return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
   }
 
   openEdit(pessoa: Pessoa, event?: Event): void {

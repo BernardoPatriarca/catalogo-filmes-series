@@ -1,17 +1,57 @@
-<p-toast />
-<p-confirmdialog />
+<p-toast position="bottom-right" />
+<p-confirmdialog [style]="{ width: '28rem' }" [breakpoints]="{ '600px': 'calc(100vw - 2rem)' }" />
+@defer (on idle) {
+  <app-titulo-form-dialog />
+}
 
-<header class="topbar">
-  <p-menubar [model]="menuItems" styleClass="topbar-menu">
-    <ng-template #start>
-      <a routerLink="/dashboard" class="app-brand">
-        <img src="logo.svg" alt="" class="app-brand-logo" />
-        <span>CATÁLOGO</span>
-      </a>
-    </ng-template>
-  </p-menubar>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topbar" [class.is-solid]="solida()">
+  <a routerLink="/inicio" class="brand"><img src="catalogo-wordmark.svg" alt="Catálogo, página inicial" /></a>
+
+  <nav class="nav" aria-label="Principal">
+    @for (link of links; track link.rota) {
+      <a [routerLink]="link.rota" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.exato }"
+        ariaCurrentWhenActive="page">{{ link.label }}</a>
+    }
+  </nav>
+
+  <div class="nav-mobile">
+    <button type="button" class="nav-mobile-toggle" [attr.aria-expanded]="menuAberto()" aria-controls="menu-mobile"
+      (click)="alternarMenu()">
+      Navegar <i class="pi" [class.pi-chevron-down]="!menuAberto()" [class.pi-chevron-up]="menuAberto()" aria-hidden="true"></i>
+    </button>
+    @if (menuAberto()) {
+      <nav id="menu-mobile" class="nav-mobile-panel" aria-label="Principal">
+        @for (link of links; track link.rota) {
+          <a [routerLink]="link.rota" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: link.exato }"
+            ariaCurrentWhenActive="page">{{ link.label }}</a>
+        }
+      </nav>
+    }
+  </div>
+
+  <div class="topbar-actions">
+    <form class="search" [class.is-open]="buscaAberta()" role="search" (submit)="$event.preventDefault(); buscar(campoBusca.value)">
+      <button type="button" class="icon-btn" aria-label="Buscar títulos" (click)="buscaAberta() ? buscar(campoBusca.value) : abrirBusca()">
+        <i class="pi pi-search" aria-hidden="true"></i>
+      </button>
+      <label for="busca-global" class="sr-only">Buscar por título</label>
+      <input #campoBusca id="busca-global" type="search" placeholder="Títulos" autocomplete="off"
+        [attr.tabindex]="buscaAberta() ? 0 : -1" (blur)="fecharBuscaSeVazia(campoBusca.value)" />
+    </form>
+    <button type="button" class="btn btn-primary btn-sm novo-titulo" (click)="novoTitulo()" aria-label="Novo título">
+      <i class="pi pi-plus" aria-hidden="true"></i><span class="novo-titulo-label">Novo título</span>
+    </button>
+  </div>
 </header>
 
-<main>
+<main id="conteudo">
   <router-outlet />
 </main>
+
+<footer class="footer">
+  <img src="catalogo-wordmark-branco.svg" alt="Catálogo" />
+  <span>Projeto pessoal de estudo · Java, Quarkus e Angular</span>
+  <span>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</span>
+</footer>

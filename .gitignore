@@ -1,0 +1,4 @@
+# Variáveis de ambiente locais (senhas, chaves de API como TMDB_API_KEY)
+.env
+.env.*
+!.env.example

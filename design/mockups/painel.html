@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estatísticas · Catálogo</title>
+<link rel="icon" href="../favicon/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
+<link rel="apple-touch-icon" href="../favicon/apple-touch-icon.png"><meta name="theme-color" content="#141414">
+<link rel="stylesheet" href="mockup.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg><header class="topbar is-solid">
+  <a class="brand" href="inicio.html"><img src="../logo/catalogo-wordmark.svg" alt="Catálogo"></a>
+  <nav class="nav"><a href="inicio.html" class="">Início</a><a href="catalogo.html" class="">Filmes & Séries</a><a href="#" class="">Gêneros</a><a href="#" class="">Elenco</a><a href="painel.html" class="is-active">Estatísticas</a></nav>
+  <div class="topbar-actions">
+    <button class="icon-btn" aria-label="Buscar"><svg class=""><use href="#i-search"/></svg></button>
+    <a class="btn btn-primary btn-sm" href="#"><svg class=""><use href="#i-plus"/></svg> Novo título</a>
+  </div>
+</header>
+<main class="page">
+  <div class="page-head"><div><h1 class="page-title">Estatísticas</h1><p class="page-sub">Um resumo de tudo que já foi catalogado</p></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Filmes</div><div class="value">32</div><div class="delta">67% do catálogo</div></div>
+    <div class="kpi"><div class="label">Séries</div><div class="value">16</div><div class="delta">33% do catálogo</div></div>
+    <div class="kpi"><div class="label">Nota média geral</div><div class="value" style="display:flex;align-items:center;gap:.5rem">8.6 <svg style="width:22px;height:22px;color:var(--rating)"><use href="#i-star"/></svg></div><div class="delta">de 0 a 10</div></div>
+    <div class="kpi"><div class="label">Avaliações</div><div class="value">412</div><div class="delta">em 48 títulos</div></div>
+  </div>
+  <div class="panels">
+    <div class="panel"><h3>Títulos por gênero</h3><div class="bars"><div class="bar"><span>Drama</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="n">14</span></div><div class="bar"><span>Crime</span><div class="track"><div class="fill alt" style="width:79%"></div></div><span class="n">11</span></div><div class="bar"><span>Ficção científica</span><div class="track"><div class="fill alt" style="width:64%"></div></div><span class="n">9</span></div><div class="bar"><span>Comédia</span><div class="track"><div class="fill alt" style="width:50%"></div></div><span class="n">7</span></div><div class="bar"><span>Ação</span><div class="track"><div class="fill alt" style="width:43%"></div></div><span class="n">6</span></div><div class="bar"><span>Animação</span><div class="track"><div class="fill alt" style="width:36%"></div></div><span class="n">5</span></div><div class="bar"><span>Fantasia</span><div class="track"><div class="fill alt" style="width:29%"></div></div><span class="n">4</span></div><div class="bar"><span>Suspense</span><div class="track"><div class="fill alt" style="width:21%"></div></div><span class="n">3</span></div></div>
+      <div class="callout">Gênero mais avaliado: <b>Drama</b></div></div>
+    <div class="panel"><h3>Filmes e séries</h3>
+      <div class="donut-wrap">
+        <svg viewBox="0 0 42 42" width="170" height="170"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#2F2F2F" stroke-width="6"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#E50914" stroke-width="6" stroke-dasharray="67 33" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#8C8C8C" stroke-width="6" stroke-dasharray="33 67" stroke-dashoffset="-42"/><text x="21" y="22.5" text-anchor="middle" fill="#fff" font-size="6" font-weight="800" font-family="Inter">48</text><text x="21" y="27.5" text-anchor="middle" fill="#808080" font-size="2.6" font-family="Inter">títulos</text></svg>
+        <div class="legend"><div><i style="background:#E50914"></i>Filmes<b>32</b></div><div><i style="background:#8C8C8C"></i>Séries<b>16</b></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<main class="rows" style="margin-top:-1rem">
+  <section><div class="row-head"><h2 class="row-title">Top 5 mais bem avaliados</h2></div><div class="row-track top-track"><div class="top-item" style="aspect-ratio:1.3/1"><span class="top-num" style="font-size:7rem">1</span><a class="poster" href="detalhe.html"><div class="art art-3"><div class="t">Breaking Bad</div></div></a></div><div class="top-item" style="aspect-ratio:1.3/1"><span class="top-num" style="font-size:7rem">2</span><a class="poster" href="detalhe.html"><div class="art art-2"><div class="t">O Poderoso Chefão</div></div></a></div><div class="top-item" style="aspect-ratio:1.3/1"><span class="top-num" style="font-size:7rem">3</span><a class="poster" href="detalhe.html"><div class="art art-7"><div class="t">Batman: O Cavaleiro das Trevas</div></div></a></div><div class="top-item" style="aspect-ratio:1.3/1"><span class="top-num" style="font-size:7rem">4</span><a class="poster" href="detalhe.html"><div class="art art-9"><div class="t">A Viagem de Chihiro</div></div></a></div><div class="top-item" style="aspect-ratio:1.3/1"><span class="top-num" style="font-size:7rem">5</span><a class="poster" href="detalhe.html"><div class="art art-11"><div class="t">Cidade de Deus</div></div></a></div></div></section>
+</main>
+<footer class="footer"><img src="../logo/catalogo-wordmark-branco.svg" alt="Catálogo"><span>Projeto pessoal de estudo · Java, Quarkus e Angular</span></footer>
+</body></html>

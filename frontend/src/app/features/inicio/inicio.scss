@@ -1,0 +1,160 @@
+.billboard {
+  position: relative;
+  min-height: min(56.25vw, 760px);
+  display: flex;
+  align-items: flex-end;
+  gap: 3rem;
+  padding: calc(var(--topbar-height) + 2rem) var(--gutter) clamp(6rem, 12vw, 11rem);
+  overflow: hidden;
+  background: var(--surface-page);
+
+  /* Escurece a imagem atrás do texto (esquerda) e funde com a página (base). */
+  &:not(.sem-backdrop)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(20, 20, 20, 0.92) 0%, rgba(20, 20, 20, 0.55) 38%, rgba(20, 20, 20, 0) 70%),
+      linear-gradient(0deg, var(--surface-page) 0%, rgba(20, 20, 20, 0) 32%);
+  }
+}
+
+.billboard-carregando {
+  background: var(--surface-card);
+  animation: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  50% {
+    background: var(--surface-raised);
+  }
+}
+
+/* Sem backdrop: fundo escuro chapado e o pôster ao lado (nunca esticado). */
+.billboard.sem-backdrop {
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4rem;
+  min-height: auto;
+  background: var(--surface-sunken);
+}
+
+.billboard-vazio {
+  min-height: 60vh;
+}
+
+.billboard-art {
+  position: absolute;
+  inset: 0;
+
+  app-imagem-titulo ::ng-deep img {
+    object-position: center 20%;
+  }
+}
+
+.billboard-content {
+  position: relative;
+  z-index: 1;
+  max-width: 36rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.billboard-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+
+  img {
+    height: 18px;
+    border-radius: 3px;
+  }
+}
+
+.billboard-title {
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.billboard-synopsis {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  color: var(--text-body);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.billboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.billboard-poster {
+  position: relative;
+  z-index: 1;
+  width: clamp(140px, 20vw, 260px);
+  flex-shrink: 0;
+
+  .poster {
+    box-shadow: var(--shadow-pop);
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.rows {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-7rem, -9vw, -3rem);
+  padding-bottom: 4rem;
+  display: grid;
+  gap: 2.25rem;
+
+  &.sem-destaque {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .billboard:not(.sem-backdrop) {
+    min-height: 78vh;
+    padding-bottom: 5rem;
+
+    &::after {
+      background:
+        linear-gradient(0deg, var(--surface-page) 0%, rgba(20, 20, 20, 0.75) 45%, rgba(20, 20, 20, 0.15) 100%);
+    }
+  }
+
+  .billboard.sem-backdrop {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .billboard-actions .btn {
+    flex: 1;
+    padding: 0 1rem;
+  }
+
+  .rows {
+    margin-top: -2.5rem;
+  }
+}

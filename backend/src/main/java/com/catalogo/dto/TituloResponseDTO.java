@@ -17,6 +17,7 @@ public record TituloResponseDTO(
         Integer numTemporadas,
         Integer numEpisodios,
         String posterUrl,
+        String backdropUrl,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         List<GeneroDTO> generos,

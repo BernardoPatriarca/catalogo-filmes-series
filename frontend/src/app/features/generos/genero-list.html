@@ -1,53 +1,49 @@
-<div class="page-container">
-  <div class="page-header">
+<div class="page">
+  <div class="page-head">
     <div>
-      <h1 class="m-0">Gêneros</h1>
-      <p class="stat-label mt-1 mb-0">{{ generos().length }} gênero(s) cadastrado(s)</p>
+      <h1 class="page-title">Gêneros</h1>
+      <p class="page-sub">{{ generos().length }} {{ generos().length === 1 ? 'gênero cadastrado' : 'gêneros cadastrados' }}</p>
     </div>
-    <p-button label="Novo gênero" icon="pi pi-plus" (onClick)="openNew()" />
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openNew()"><i class="pi pi-plus" aria-hidden="true"></i> Novo gênero</button>
+    </div>
   </div>
 
   @if (loading()) {
-    <div class="grid">
+    <div class="entity-grid" aria-busy="true" aria-label="Carregando gêneros">
       @for (i of skeletonItems; track i) {
-        <div class="col-6 sm:col-4 md:col-3 lg:col-2">
-          <div class="entity-card">
-            <p-skeleton shape="circle" size="3.5rem" />
-            <p-skeleton width="70%" height="0.85rem" />
-          </div>
-        </div>
+        <div class="entity-card entity-card-skeleton"></div>
       }
     </div>
   } @else if (generos().length === 0) {
     <div class="empty-state">
-      <i class="pi pi-tags empty-state-icon"></i>
-      <p class="empty-state-text">Nenhum gênero por aqui ainda. Que tal criar o primeiro?</p>
-      <p-button label="Criar gênero" icon="pi pi-plus" (onClick)="openNew()" />
+      <p class="empty-state-text">Nenhum gênero cadastrado ainda.</p>
+      <button type="button" class="btn btn-primary" (click)="openNew()"><i class="pi pi-plus" aria-hidden="true"></i> Criar gênero</button>
     </div>
   } @else {
-    <div class="grid">
+    <ul class="entity-grid">
       @for (genero of generos(); track genero.id) {
-        <div class="col-6 sm:col-4 md:col-3 lg:col-2">
-          <a class="entity-card" routerLink="/titulos" [queryParams]="{ generoId: genero.id }">
-            <span class="entity-card-icon"><i class="pi pi-tags"></i></span>
+        <li class="entity-card entity-card-genero">
+          <a class="entity-card-link" routerLink="/titulos" [queryParams]="{ generoId: genero.id }">
             <span class="entity-card-name">{{ genero.nome }}</span>
-            <div class="entity-card-actions">
-              <p-button icon="pi pi-pencil" severity="secondary" [text]="true" size="small" (onClick)="openEdit(genero, $event)" />
-              <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="confirmDelete(genero, $event)" />
-            </div>
+            <span class="entity-card-sub">Ver títulos</span>
           </a>
-        </div>
+          <div class="entity-card-actions">
+            <button type="button" class="mini-btn" [attr.aria-label]="'Editar ' + genero.nome" (click)="openEdit(genero, $event)">
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="mini-btn" [attr.aria-label]="'Excluir ' + genero.nome" (click)="confirmDelete(genero, $event)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
       }
-    </div>
+    </ul>
   }
 </div>
 
-<p-dialog
-  [(visible)]="dialogVisible"
-  [modal]="true"
-  [style]="{ width: '28rem' }"
-  header="Gênero"
->
+<p-dialog [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [style]="{ width: '28rem' }"
+  [breakpoints]="{ '600px': 'calc(100vw - 2rem)' }" header="Gênero">
   <form [formGroup]="form" (ngSubmit)="save()" class="dialog-form">
     <label for="nome">Nome</label>
     <input pInputText id="nome" formControlName="nome" autofocus />

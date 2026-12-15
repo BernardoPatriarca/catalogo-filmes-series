@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca · Catálogo</title>
+<link rel="icon" href="../favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="../favicon/favicon.svg">
+<link rel="stylesheet" href="mockup.css">
+<style>
+  .board { max-width: 1240px; margin: 0 auto; padding: 4rem var(--gutter) 5rem; display: grid; gap: 4.5rem; }
+  .board-head { display: grid; gap: 1rem; }
+  .board-head img { height: 64px; width: auto; justify-self: start; }
+  .board-head p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+  .eyebrow { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-subtle); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem; }
+  .eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--surface-border); }
+  .tiles { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; }
+  .tile { border-radius: var(--radius-lg); min-height: 220px; display: grid; place-items: center; position: relative; }
+  .tile small { position: absolute; left: 1rem; bottom: 0.85rem; font-size: var(--text-xs); color: var(--text-subtle); }
+  .tile.light small { color: #6b6b6b; }
+  .tile.dark { background: #000; }
+  .tile.page { background: var(--surface-card); }
+  .tile.light { background: #F3F3F3; }
+  .tile.red { background: var(--brand-red); }
+  .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; font-size: var(--text-sm); color: var(--text-muted); }
+  .rules div { background: var(--surface-card); border-radius: var(--radius-lg); padding: 1rem 1.15rem; }
+  .rules b { color: var(--text-strong); display: block; margin-bottom: 0.25rem; }
+
+  .browser { background: #202124; border-radius: 10px 10px 0 0; overflow: hidden; max-width: 760px; }
+  .tabs { display: flex; align-items: flex-end; gap: 2px; padding: 8px 10px 0; }
+  .tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; width: 230px; border-radius: 8px 8px 0 0; font-size: 12px; color: #bdc1c6; }
+  .tab.on { background: #35363a; color: #fff; }
+  .tab img { width: 16px; height: 16px; }
+  .urlbar { background: #35363a; padding: 8px 12px; }
+  .urlbar span { display: block; background: #202124; border-radius: 999px; padding: 6px 14px; font-size: 12px; color: #9aa0a6; }
+
+  .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; }
+  .sw { border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-card); }
+  .sw .c { height: 96px; }
+  .sw .info { padding: 0.65rem 0.8rem 0.8rem; font-size: var(--text-xs); }
+  .sw .info b { display: block; color: var(--text-strong); font-size: var(--text-sm); }
+  .sw .info code { color: var(--text-muted); font-family: ui-monospace, Menlo, monospace; }
+  .sw .info span { color: var(--text-subtle); display: block; margin-top: 0.15rem; }
+  .ratio { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin-top: 1rem; }
+  .ratio-legend { display: flex; gap: 1.5rem; font-size: var(--text-xs); color: var(--text-subtle); margin-top: 0.5rem; }
+
+  .type { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .type .card { background: var(--surface-card); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .specimen-brand { font-family: var(--font-brand); font-size: 4.5rem; line-height: 1; color: var(--text-strong); text-transform: uppercase; }
+  .specimen-ui { font-size: 3.25rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); line-height: 1.05; }
+  .scale { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+  .scale div { display: flex; align-items: baseline; gap: 1rem; border-top: 1px solid var(--surface-border); padding-top: 0.6rem; }
+  .scale small { width: 120px; flex: none; color: var(--text-subtle); font-size: var(--text-xs); }
+
+  .comps { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .comps .card { background: var(--surface-card); border-radius: var(--radius-lg); padding: 1.5rem; display: grid; gap: 1rem; align-content: start; }
+  .comps .line { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .comps h4 { font-size: var(--text-xs); color: var(--text-subtle); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+  .bar-demo { border-radius: var(--radius-lg); overflow: hidden; position: relative; }
+  .bar-demo + .bar-demo { margin-top: 0.75rem; }
+  .bar-demo .bg { height: 68px; }
+  .bar-demo .topbar { position: absolute; }
+  .bar-demo .lbl { position: absolute; right: 1rem; bottom: -1.6rem; font-size: var(--text-xs); color: var(--text-subtle); }
+  .do { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: var(--text-sm); }
+  .do div { background: var(--surface-card); border-radius: var(--radius-lg); padding: 1.25rem 1.4rem; }
+  .do ul { margin: 0.5rem 0 0; padding-left: 1.1rem; color: var(--text-muted); display: grid; gap: 0.35rem; }
+  .do h4 { font-size: var(--text-base); }
+  .ok { color: var(--success); } .no { color: var(--danger); }
+</style>
+</head>
+<body>
+<main class="board">
+
+  <header class="board-head">
+    <img src="../logo/catalogo-wordmark.svg" alt="Catálogo">
+    <p>Identidade visual do Catálogo de Filmes e Séries. Tema escuro, vermelho como única cor de marca, tipografia condensada na logo e uma interface que deixa os pôsteres em primeiro plano.</p>
+  </header>
+
+  <section>
+    <div class="eyebrow">01 · Logo</div>
+    <div class="tiles">
+      <div class="tile dark"><img src="../logo/catalogo-wordmark.svg" alt="" style="height:72px"><small>Wordmark principal · fundo escuro</small></div>
+      <div class="tile page"><img src="../logo/catalogo-icone.svg" alt="" style="height:112px;border-radius:18px"><small>Ícone · monograma C</small></div>
+      <div class="tile red"><img src="../logo/catalogo-icone-branco.svg" alt="" style="height:112px"><small style="color:rgba(255,255,255,.8)">Ícone branco · sobre vermelho</small></div>
+      <div class="tile light"><img src="../logo/catalogo-wordmark.svg" alt="" style="height:56px"><small>Fundo claro</small></div>
+      <div class="tile page"><img src="../logo/catalogo-wordmark-branco.svg" alt="" style="height:44px"><small>Monocromática</small></div>
+      <div class="tile light"><img src="../logo/catalogo-wordmark-preto.svg" alt="" style="height:44px"><small>Impressão / P&amp;B</small></div>
+    </div>
+    <div class="rules">
+      <div><b>Área de respiro</b>No mínimo a altura do “C” em volta da logo.</div>
+      <div><b>Tamanho mínimo</b>Wordmark com 20 px de altura; ícone com 16 px.</div>
+      <div><b>Não fazer</b>Gradiente, sombra, brilho, contorno, distorcer ou trocar a cor do vermelho.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">02 · Favicon e aba do navegador</div>
+    <div class="browser">
+      <div class="tabs">
+        <div class="tab on"><img src="../favicon/favicon-32.png" alt="">Início · Catálogo</div>
+        <div class="tab"><img src="../favicon/favicon-32.png" alt="">Oppenheimer · Catálogo</div>
+      </div>
+      <div class="urlbar"><span>localhost:4200/dashboard</span></div>
+    </div>
+    <div style="display:flex;gap:1.5rem;align-items:flex-end;margin-top:1.5rem;background:#E9E9E9;padding:1.25rem 1.5rem;border-radius:8px;width:fit-content">
+      <img src="../favicon/favicon-16.png" alt="" width="16" height="16">
+      <img src="../favicon/favicon-32.png" alt="" width="32" height="32">
+      <img src="../favicon/icon-192.png" alt="" width="64" height="64">
+      <img src="../favicon/apple-touch-icon.png" alt="" width="90" height="90" style="border-radius:20px">
+      <span style="font-size:var(--text-xs);color:#555">16 · 32 · 192 · apple-touch 180</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">03 · Paleta</div>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#E50914"></div><div class="info"><b>Vermelho</b><code>#E50914</code><span>Marca, botão principal</span></div></div>
+      <div class="sw"><div class="c" style="background:#B20710"></div><div class="info"><b>Vermelho escuro</b><code>#B20710</code><span>Pressionado</span></div></div>
+      <div class="sw"><div class="c" style="background:#141414;box-shadow:inset 0 0 0 1px #2E2E2E"></div><div class="info"><b>Fundo</b><code>#141414</code><span>Página</span></div></div>
+      <div class="sw"><div class="c" style="background:#1C1C1C;box-shadow:inset 0 0 0 1px #2E2E2E"></div><div class="info"><b>Superfície</b><code>#1C1C1C</code><span>Cards, painéis</span></div></div>
+      <div class="sw"><div class="c" style="background:#252525"></div><div class="info"><b>Elevada</b><code>#252525</code><span>Campos, tags</span></div></div>
+      <div class="sw"><div class="c" style="background:#2E2E2E"></div><div class="info"><b>Borda</b><code>#2E2E2E</code><span>Divisores</span></div></div>
+      <div class="sw"><div class="c" style="background:#FFFFFF"></div><div class="info"><b>Texto forte</b><code>#FFFFFF</code><span>Títulos</span></div></div>
+      <div class="sw"><div class="c" style="background:#E5E5E5"></div><div class="info"><b>Texto</b><code>#E5E5E5</code><span>Corpo</span></div></div>
+      <div class="sw"><div class="c" style="background:#B3B3B3"></div><div class="info"><b>Texto suave</b><code>#B3B3B3</code><span>Metadados</span></div></div>
+      <div class="sw"><div class="c" style="background:#808080"></div><div class="info"><b>Texto fraco</b><code>#808080</code><span>Placeholder</span></div></div>
+      <div class="sw"><div class="c" style="background:#F5B50A"></div><div class="info"><b>Nota</b><code>#F5B50A</code><span>Estrelas</span></div></div>
+      <div class="sw"><div class="c" style="background:#46D369"></div><div class="info"><b>Sucesso</b><code>#46D369</code><span>Confirmações</span></div></div>
+    </div>
+    <div class="ratio"><span style="flex:62;background:#141414;box-shadow:inset 0 0 0 1px #2E2E2E"></span><span style="flex:22;background:#1C1C1C"></span><span style="flex:10;background:#E5E5E5"></span><span style="flex:6;background:#E50914"></span></div>
+    <div class="ratio-legend"><span>Proporção de uso: ~60% fundo · 20% superfícies · 10% texto · até 10% vermelho</span></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">04 · Tipografia</div>
+    <div class="type">
+      <div class="card">
+        <div class="specimen-brand">Anton</div>
+        <p style="color:var(--text-muted);font-size:var(--text-sm)">Somente na logo e em títulos de destaque (billboard, números do Top 10). Sempre em caixa alta.</p>
+      </div>
+      <div class="card">
+        <div class="specimen-ui">Inter</div>
+        <p style="color:var(--text-muted);font-size:var(--text-sm)">Toda a interface: textos, botões, tabelas, formulários. Pesos 400, 500, 600, 700 e 800.</p>
+        <div class="scale">
+          <div><small>Página · 40/800</small><span style="font-size:2.5rem;font-weight:800;color:#fff;letter-spacing:-.02em">Filmes &amp; Séries</span></div>
+          <div><small>Fileira · 22/700</small><span style="font-size:1.4rem;font-weight:700;color:#fff">Top 10 do catálogo</span></div>
+          <div><small>Corpo · 16/400</small><span>Sinopse e textos corridos</span></div>
+          <div><small>Meta · 14/500</small><span style="font-size:.875rem;color:var(--text-muted)">2023 · 180 min · Drama</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">05 · Top bar</div>
+    <div class="bar-demo"><div class="bg" style="background:#3a160b"></div>
+      <header class="topbar" style="position:absolute">
+        <a class="brand"><img src="../logo/catalogo-wordmark.svg" alt="Catálogo"></a>
+        <nav class="nav"><a class="is-active">Início</a><a>Filmes &amp; Séries</a><a>Gêneros</a><a>Elenco</a><a>Estatísticas</a></nav>
+        <div class="topbar-actions"><button class="icon-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="btn btn-primary btn-sm">+ Novo título</a></div>
+      </header>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--text-subtle);margin:.5rem 0 1.25rem">Transparente sobre o billboard (topo da página inicial)</p>
+    <div class="bar-demo"><div class="bg" style="background:#141414"></div>
+      <header class="topbar is-solid" style="position:absolute">
+        <a class="brand"><img src="../logo/catalogo-wordmark.svg" alt="Catálogo"></a>
+        <nav class="nav"><a>Início</a><a class="is-active">Filmes &amp; Séries</a><a>Gêneros</a><a>Elenco</a><a>Estatísticas</a></nav>
+        <div class="topbar-actions"><button class="icon-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><a class="btn btn-primary btn-sm">+ Novo título</a></div>
+      </header>
+    </div>
+    <p style="font-size:var(--text-xs);color:var(--text-subtle);margin:.5rem 0 0">Sólida (#141414) ao rolar e nas páginas internas · 68 px de altura</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">06 · Componentes</div>
+    <div class="comps">
+      <div class="card">
+        <h4>Botões</h4>
+        <div class="line"><a class="btn btn-primary">Salvar</a><a class="btn btn-light">▶ Ver detalhes</a><a class="btn btn-ghost">Avaliar</a><a class="btn btn-outline">Exportar CSV</a><a class="btn btn-danger">Excluir</a></div>
+        <h4>Tags e metadados</h4>
+        <div class="line"><span class="tag tag-brand">Série</span><span class="tag tag-outline">Filme</span><span class="tag">Drama</span><span class="tag">Crime</span></div>
+        <div class="meta"><span class="match">Nº 1 em avaliações</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></svg>8.7</span><span>2023</span><span class="dot"></span><span>180 min</span></div>
+      </div>
+      <div class="card">
+        <h4>Campos e filtros</h4>
+        <div class="line"><span class="field wide">Buscar por título</span><span class="field select">Gênero</span></div>
+        <div class="line"><button class="chip is-active">Todos</button><button class="chip">Filmes</button><button class="chip">Séries</button></div>
+        <h4>Pôster</h4>
+        <div class="line" style="align-items:flex-start">
+          <div style="width:120px"><div class="poster"><div class="art art-3"><div class="t" style="font-size:1rem">Breaking Bad</div></div></div></div>
+          <div style="width:120px"><div class="poster show-actions" style="transform:scale(1.06);box-shadow:var(--shadow-pop)"><div class="art art-5"><div class="t" style="font-size:1rem">Interestelar</div></div><div class="poster-actions"><span class="mini-btn">✎</span></div></div></div>
+          <span style="font-size:var(--text-xs);color:var(--text-subtle);max-width:12rem">Proporção 2:3, cantos de 6 px. No hover, aumenta 6% e mostra as ações.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">07 · Princípios</div>
+    <div class="do">
+      <div><h4 class="ok">Fazer</h4><ul>
+        <li>Deixar o pôster e a imagem do título serem o destaque.</li>
+        <li>Usar o vermelho só para a marca e para a ação principal da tela.</li>
+        <li>Cores chapadas; degradê apenas para escurecer imagem atrás de texto.</li>
+        <li>Fileiras horizontais por tema na página inicial.</li>
+      </ul></div>
+      <div><h4 class="no">Evitar</h4><ul>
+        <li>Degradês coloridos em botões, badges e ícones.</li>
+        <li>Brilhos, sombras coloridas e emojis na interface.</li>
+        <li>Ícones dentro de círculos coloridos e cards todos iguais.</li>
+        <li>Mais de uma cor de destaque (nada de roxo/azul para série).</li>
+      </ul></div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

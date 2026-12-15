@@ -1,52 +1,55 @@
-<div class="page-container">
-  <div class="page-header">
+<div class="page">
+  <div class="page-head">
     <div>
-      <h1 class="m-0">Atores/Diretores</h1>
-      <p class="stat-label mt-1 mb-0">{{ pessoas().length }} pessoa(s) cadastrada(s)</p>
+      <h1 class="page-title">Elenco</h1>
+      <p class="page-sub">{{ pessoas().length }} {{ pessoas().length === 1 ? 'pessoa cadastrada' : 'pessoas cadastradas' }} entre atores, diretores e roteiristas</p>
     </div>
-    <p-button label="Nova pessoa" icon="pi pi-plus" (onClick)="openNew()" />
+    <div class="page-actions">
+      <button type="button" class="btn btn-primary" (click)="openNew()"><i class="pi pi-plus" aria-hidden="true"></i> Nova pessoa</button>
+    </div>
   </div>
 
   @if (loading()) {
-    <div class="grid">
+    <div class="entity-grid" aria-busy="true" aria-label="Carregando pessoas">
       @for (i of skeletonItems; track i) {
-        <div class="col-6 sm:col-4 md:col-3 lg:col-2">
-          <div class="entity-card">
-            <p-skeleton shape="circle" size="3.5rem" />
-            <p-skeleton width="70%" height="0.85rem" />
-          </div>
-        </div>
+        <div class="entity-card entity-card-skeleton entity-card-skeleton-alto"></div>
       }
     </div>
   } @else if (pessoas().length === 0) {
     <div class="empty-state">
-      <i class="pi pi-users empty-state-icon"></i>
-      <p class="empty-state-text">Ainda não há ninguém por aqui. Cadastre atores, diretores ou roteiristas para começar.</p>
-      <p-button label="Cadastrar pessoa" icon="pi pi-plus" (onClick)="openNew()" />
+      <p class="empty-state-text">Ninguém cadastrado ainda. Cadastre atores, diretores ou roteiristas para começar.</p>
+      <button type="button" class="btn btn-primary" (click)="openNew()"><i class="pi pi-plus" aria-hidden="true"></i> Cadastrar pessoa</button>
     </div>
   } @else {
-    <div class="grid">
+    <ul class="entity-grid">
       @for (pessoa of pessoas(); track pessoa.id) {
-        <div class="col-6 sm:col-4 md:col-3 lg:col-2">
-          <a class="entity-card entity-card-person" [routerLink]="['/pessoas', pessoa.id]">
-            @if (pessoa.fotoUrl) {
-              <img [src]="pessoa.fotoUrl" [alt]="pessoa.nome" class="entity-card-avatar" />
-            } @else {
-              <span class="entity-card-icon"><i class="pi pi-user"></i></span>
-            }
+        <li class="entity-card">
+          <a class="entity-card-link" [routerLink]="['/pessoas', pessoa.id]">
+            <span class="avatar" aria-hidden="true">
+              @if (pessoa.fotoUrl) {
+                <img [src]="pessoa.fotoUrl" alt="" loading="lazy" />
+              } @else {
+                {{ iniciais(pessoa.nome) }}
+              }
+            </span>
             <span class="entity-card-name">{{ pessoa.nome }}</span>
-            <div class="entity-card-actions">
-              <p-button icon="pi pi-pencil" severity="secondary" [text]="true" size="small" (onClick)="openEdit(pessoa, $event)" />
-              <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" (onClick)="confirmDelete(pessoa, $event)" />
-            </div>
           </a>
-        </div>
+          <div class="entity-card-actions">
+            <button type="button" class="mini-btn" [attr.aria-label]="'Editar ' + pessoa.nome" (click)="openEdit(pessoa, $event)">
+              <i class="pi pi-pencil" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="mini-btn" [attr.aria-label]="'Excluir ' + pessoa.nome" (click)="confirmDelete(pessoa, $event)">
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </li>
       }
-    </div>
+    </ul>
   }
 </div>
 
-<p-dialog [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '32rem' }" header="Pessoa">
+<p-dialog [(visible)]="dialogVisible" [modal]="true" [draggable]="false" [style]="{ width: '32rem' }"
+  [breakpoints]="{ '600px': 'calc(100vw - 2rem)' }" header="Pessoa">
   <form [formGroup]="form" (ngSubmit)="save()" class="dialog-form">
     <label for="nome">Nome</label>
     <input pInputText id="nome" formControlName="nome" autofocus />

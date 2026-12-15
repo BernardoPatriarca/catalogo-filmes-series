@@ -68,6 +68,10 @@ public class Titulo {
     @Column(name = "poster_url", length = 1000)
     private String posterUrl;
 
+    @Size(max = 500)
+    @Column(name = "backdrop_url", length = 500)
+    private String backdropUrl;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -178,6 +182,14 @@ public class Titulo {
 
     public void setPosterUrl(String posterUrl) {
         this.posterUrl = posterUrl;
+    }
+
+    public String getBackdropUrl() {
+        return backdropUrl;
+    }
+
+    public void setBackdropUrl(String backdropUrl) {
+        this.backdropUrl = backdropUrl;
     }
 
     public LocalDateTime getCreatedAt() {

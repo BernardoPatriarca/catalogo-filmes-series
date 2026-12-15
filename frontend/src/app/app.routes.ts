@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
-    path: 'dashboard',
-    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.Dashboard),
+    path: 'inicio',
+    loadComponent: () => import('./features/inicio/inicio').then((m) => m.Inicio),
   },
+  // Links antigos do dashboard continuam funcionando.
+  { path: 'dashboard', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'titulos',
     loadComponent: () => import('./features/titulos/titulo-list/titulo-list').then((m) => m.TituloList),
@@ -26,5 +28,5 @@ export const routes: Routes = [
     path: 'pessoas/:id',
     loadComponent: () => import('./features/pessoas/pessoa-detail/pessoa-detail').then((m) => m.PessoaDetail),
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: 'inicio' },
 ];

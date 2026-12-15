@@ -32,6 +32,9 @@ public record TituloRequestDTO(
         @Size(max = 1000, message = "A URL do pôster deve ter no máximo 1000 caracteres")
         String posterUrl,
 
+        @Size(max = 500, message = "A URL da imagem de fundo deve ter no máximo 500 caracteres")
+        String backdropUrl,
+
         @NotEmpty(message = "É necessário informar ao menos um gênero")
         Set<Long> generoIds,
 

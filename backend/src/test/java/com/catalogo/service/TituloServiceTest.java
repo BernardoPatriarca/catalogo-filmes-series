@@ -43,7 +43,7 @@ class TituloServiceTest {
     private TituloRequestDTO tituloComGeneros(Set<Long> generoIds) {
         return new TituloRequestDTO(
                 "Duna", "Dune", TipoTitulo.FILME, "Sinopse", 2021,
-                155, null, null, null, generoIds, null);
+                155, null, null, null, null, generoIds, null);
     }
 
     @Test

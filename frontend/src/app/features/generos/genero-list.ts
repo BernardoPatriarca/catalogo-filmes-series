@@ -4,14 +4,13 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
-import { Skeleton } from 'primeng/skeleton';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { GeneroService } from '../../core/services/genero.service';
 import { Genero } from '../../core/models/genero.model';
 
 @Component({
   selector: 'app-genero-list',
-  imports: [ReactiveFormsModule, RouterLink, Button, Dialog, InputText, Skeleton],
+  imports: [ReactiveFormsModule, RouterLink, Button, Dialog, InputText],
   templateUrl: './genero-list.html',
 })
 export class GeneroList implements OnInit {

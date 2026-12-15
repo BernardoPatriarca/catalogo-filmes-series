@@ -84,6 +84,7 @@ public class EstatisticaService {
                     titulo.getTipo(),
                     titulo.getAnoLancamento(),
                     titulo.getPosterUrl(),
+                    titulo.getBackdropUrl(),
                     BigDecimal.valueOf(media).setScale(1, RoundingMode.HALF_UP),
                     total,
                     generos

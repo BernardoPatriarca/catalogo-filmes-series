@@ -1,0 +1,70 @@
+@if (destaque() === undefined) {
+  <section class="billboard billboard-carregando" aria-busy="true" aria-label="Carregando destaque"></section>
+} @else if (destaque(); as t) {
+  <section class="billboard" [class.sem-backdrop]="!t.backdropUrl" aria-labelledby="destaque-titulo">
+    @if (t.backdropUrl) {
+      <div class="billboard-art" aria-hidden="true">
+        <app-imagem-titulo [src]="t.backdropUrl" [titulo]="t.titulo" alt="" tipo="backdrop" sizes="100vw" [prioridade]="true" />
+      </div>
+    }
+
+    <div class="billboard-content">
+      <div class="billboard-kicker"><img src="catalogo-icone.svg" alt="" />Destaque do catálogo</div>
+      <h1 class="billboard-title" id="destaque-titulo">{{ t.titulo }}</h1>
+      <div class="meta">
+        <span class="match">Nº 1 em avaliações</span>
+        @if (t.notaMedia !== null) {
+          <span class="rating"><i class="pi pi-star-fill" aria-hidden="true"></i><span class="sr-only">Nota </span>{{ t.notaMedia }}</span>
+        }
+        <span>{{ t.anoLancamento }}</span>
+        <span class="tag tag-outline">{{ t.tipo === 'SERIE' ? 'Série' : 'Filme' }}</span>
+        @if (duracaoOuTemporadas(t); as dur) {
+          <span>{{ dur }}</span>
+        }
+        @for (g of t.generos.slice(0, 3); track g.id) {
+          <span class="dot" aria-hidden="true"></span><span>{{ g.nome }}</span>
+        }
+      </div>
+      @if (t.sinopse) {
+        <p class="billboard-synopsis">{{ t.sinopse }}</p>
+      }
+      <div class="billboard-actions">
+        <a class="btn btn-light btn-lg" [routerLink]="['/titulos', t.id]">
+          <i class="pi pi-info-circle" aria-hidden="true"></i> Ver detalhes
+        </a>
+        <a class="btn btn-ghost btn-lg" [routerLink]="['/titulos', t.id]" fragment="avaliar">
+          <i class="pi pi-star" aria-hidden="true"></i> Avaliar
+        </a>
+      </div>
+    </div>
+
+    @if (!t.backdropUrl) {
+      <div class="billboard-poster">
+        <div class="poster">
+          <app-imagem-titulo [src]="t.posterUrl" [titulo]="t.titulo" sizes="260px" [prioridade]="true" />
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="billboard billboard-vazio">
+    <div class="billboard-content">
+      <h1 class="billboard-title">Catálogo vazio</h1>
+      <p class="billboard-synopsis">Adicione o primeiro filme ou série para montar a página inicial.</p>
+    </div>
+  </section>
+}
+
+<div class="rows" [class.sem-destaque]="!destaque()?.backdropUrl">
+  @for (f of fileiras; track f.titulo) {
+    <app-fileira [titulo]="f.titulo" [itens]="f.itens()" [variante]="f.variante ?? 'padrao'" [verTudo]="verTudo(f.filtro)" />
+  }
+
+  @if (fileirasGenero(); as generos) {
+    @for (g of generos; track g.id) {
+      <app-fileira [titulo]="g.titulo" [itens]="g.itens" [verTudo]="verTudoGenero(g.id)" />
+    }
+  } @else {
+    <app-fileira titulo="Gêneros" [itens]="null" />
+  }
+</div>

@@ -1,10 +1,13 @@
 package com.catalogo.resource;
 
+import com.catalogo.dto.AvaliacaoDTO;
+import com.catalogo.dto.AvaliacaoRequestDTO;
 import com.catalogo.dto.PageResponseDTO;
 import com.catalogo.dto.TituloListItemDTO;
 import com.catalogo.dto.TituloRequestDTO;
 import com.catalogo.dto.TituloResponseDTO;
 import com.catalogo.enums.TipoTitulo;
+import com.catalogo.service.AvaliacaoService;
 import com.catalogo.service.TituloService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -24,6 +27,7 @@ import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Path("/api/titulos")
 @Produces(MediaType.APPLICATION_JSON)
@@ -33,6 +37,9 @@ public class TituloResource {
 
     @Inject
     TituloService tituloService;
+
+    @Inject
+    AvaliacaoService avaliacaoService;
 
     @GET
     @Operation(summary = "Lista/busca títulos com filtros, paginação e ordenação")
@@ -80,5 +87,22 @@ public class TituloResource {
     public Response delete(@PathParam("id") Long id) {
         tituloService.delete(id);
         return Response.noContent().build();
+    }
+
+    @GET
+    @Path("/{tituloId}/avaliacoes")
+    @Tag(name = "Avaliações")
+    @Operation(summary = "Lista as avaliações de um título")
+    public List<AvaliacaoDTO> listAvaliacoes(@PathParam("tituloId") Long tituloId) {
+        return avaliacaoService.listByTitulo(tituloId);
+    }
+
+    @POST
+    @Path("/{tituloId}/avaliacoes")
+    @Tag(name = "Avaliações")
+    @Operation(summary = "Adiciona uma avaliação a um título")
+    public Response createAvaliacao(@PathParam("tituloId") Long tituloId, @Valid AvaliacaoRequestDTO dto) {
+        AvaliacaoDTO criada = avaliacaoService.create(tituloId, dto);
+        return Response.status(Response.Status.CREATED).entity(criada).build();
     }
 }
