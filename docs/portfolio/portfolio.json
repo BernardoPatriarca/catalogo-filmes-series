@@ -1,0 +1,14 @@
+{
+  "name": "Catálogo de Filmes e Séries",
+  "pitch": "Catálogo web de filmes e séries com avaliações, elenco e navegação por gênero.",
+  "stack": ["Java 21", "Quarkus", "Hibernate/Panache", "PostgreSQL", "Angular 21", "PrimeNG", "Docker Compose"],
+  "images": [
+    { "src": "cover-1200x750.webp", "alt": "Página inicial com o destaque de Batman: O Cavaleiro das Trevas sobre a imagem de fundo e a fileira Top 10 abaixo", "caption": "Página inicial" },
+    { "src": "01-inicio-1600.webp", "srcset": "01-inicio-800.webp 800w, 01-inicio-1600.webp 1600w", "alt": "Página inicial com título em destaque, nota, botões Ver detalhes e Avaliar, e a fileira Top 10 com números grandes", "caption": "Destaque e fileiras" },
+    { "src": "03-detalhe-1600.webp", "srcset": "03-detalhe-800.webp 800w, 03-detalhe-1600.webp 1600w", "alt": "Página de detalhe de Interestelar com pôster, nota média, gêneros, botões de ação e ficha técnica", "caption": "Detalhe do título" },
+    { "src": "02-filmes-e-series-1600.webp", "srcset": "02-filmes-e-series-800.webp 800w, 02-filmes-e-series-1600.webp 1600w", "alt": "Grade de pôsteres de filmes e séries com filtros por tipo, gênero, ano, nota mínima e ordenação", "caption": "Filmes & Séries com filtros" },
+    { "src": "05-pessoa-1600.webp", "srcset": "05-pessoa-800.webp 800w, 05-pessoa-1600.webp 1600w", "alt": "Página de Christopher Nolan com biografia curta e filmografia em pôsteres", "caption": "Filmografia de uma pessoa" }
+  ],
+  "repoUrl": "https://github.com/BernardoPatriarca/catalogo-filmes-series",
+  "status": "projeto pessoal, sem deploy"
+}

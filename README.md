@@ -1,99 +1,48 @@
-<div align="center">
+# Catálogo de Filmes e Séries
 
-# 🎬 Catálogo de Filmes e Séries
+Catálogo web de filmes e séries com avaliações, elenco e navegação por gênero.
 
-**Organize, avalie e descubra filmes e séries — tudo em um só lugar.**
+![Página inicial](docs/screenshots/01-inicio.png)
 
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Quarkus](https://img.shields.io/badge/Quarkus-3-4695EB?style=for-the-badge&logo=quarkus&logoColor=white)
-![Angular](https://img.shields.io/badge/Angular-21-DD0031?style=for-the-badge&logo=angular&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+## Funcionalidades
 
-</div>
+- Cadastrar filmes e séries com pôster, imagem de fundo, sinopse, gêneros e elenco
+- Avaliar títulos com nota de 0 a 10 e comentário
+- Navegar pela página inicial em fileiras: Top 10, mais avaliados, recentes e por gênero
+- Buscar e filtrar por nome, tipo, gênero, ano e nota mínima, com os filtros na URL
+- Ver a filmografia de cada pessoa do elenco
+- Exportar a lista de títulos em CSV
 
-<br>
+## Tecnologias
 
-Projeto pessoal de estudo: um catálogo completo de filmes e séries, com elenco, gêneros, avaliações e um dashboard com estatísticas. Sistema aberto, sem login — é só entrar e usar.
+- **Backend:** Java 21, Quarkus 3.38, Hibernate ORM com Panache, MapStruct, Flyway
+- **Frontend:** Angular 21, TypeScript 5.9, PrimeNG 21
+- **Banco:** PostgreSQL 16
+- **Infra:** Docker Compose
 
-<br>
+## Telas
 
-## ✨ O que dá pra fazer
+| | |
+|---|---|
+| ![](docs/screenshots/02-filmes-e-series.png) | ![](docs/screenshots/03-detalhe.png) |
+| Filmes & Séries com filtros | Detalhe do título |
+| ![](docs/screenshots/04-series-por-nota.png) | ![](docs/screenshots/05-pessoa.png) |
+| Séries ordenadas por nota | Página de uma pessoa do elenco |
+| ![](docs/screenshots/06-novo-titulo.png) | ![](docs/screenshots/m01-inicio.png) |
+| Cadastro de título | Página inicial no celular |
 
-- 🎞️ **Cadastrar filmes e séries** com pôster, sinopse, elenco e gêneros
-- ⭐ **Avaliar** com nota e comentário — a média é recalculada na hora, sempre
-- 🔍 **Buscar e filtrar** por título, gênero, tipo, ano e nota mínima
-- 📊 **Acompanhar um dashboard** com estatísticas gerais e gráficos
-- 🎭 **Gerenciar** gêneros e o elenco (atores, diretores, roteiristas)
-
-<br>
-
-## 🚀 Como rodar
-
-Com [Docker](https://www.docker.com/) instalado, um único comando sobe o banco, a API e o site:
+## Como rodar
 
 ```bash
 docker compose up --build
 ```
 
-<div align="center">
+App em http://localhost:4200, API em http://localhost:8080/api e Swagger em http://localhost:8080/q/swagger-ui.
 
-| | |
-|---|---|
-| 🖥️ **App** | http://localhost:4200 |
-| ⚙️ **API** | http://localhost:8080/api |
-| 📘 **Swagger** | http://localhost:8080/q/swagger-ui |
+Sem Docker: `./mvnw quarkus:dev` em `backend/` (Java 21 e PostgreSQL local, banco `catalogo`) e `npm install && npm start` em `frontend/` (Node 20+).
 
-</div>
+O banco sobe com títulos, elenco e avaliações de exemplo. Dados extras usados nas capturas: `docs/demo-seed/`. O sistema não tem login.
 
-O banco já sobe populado com alguns filmes, séries e avaliações de exemplo.
+## Observações
 
-<br>
-
-<details>
-<summary><strong>Prefere rodar sem Docker? (modo desenvolvimento)</strong></summary>
-
-<br>
-
-**Backend** — requer Java 21 e um PostgreSQL local (banco `catalogo`, usuário `postgres`, senha `1234` por padrão):
-
-```bash
-cd backend
-./mvnw quarkus:dev
-```
-
-Se seu Postgres usa outras credenciais, exporte antes de rodar:
-
-```bash
-export DB_URL=jdbc:postgresql://localhost:5432/catalogo
-export DB_USERNAME=meu_usuario
-export DB_PASSWORD=minha_senha
-```
-
-Sem Postgres instalado? Tendo Docker disponível, remova as três linhas `%dev.quarkus.datasource.*` de `backend/src/main/resources/application.properties` — o Quarkus sobe um banco descartável sozinho.
-
-**Frontend** — requer Node.js 20+:
-
-```bash
-cd frontend
-npm install
-npm start
-```
-
-</details>
-
-<br>
-
-## 🛠️ Tecnologias
-
-**Backend:** Java 21 · Quarkus · Hibernate + Panache · MapStruct · Flyway · OpenAPI/Swagger
-**Frontend:** Angular (standalone) · PrimeNG · Chart.js
-**Infra:** PostgreSQL · Docker Compose
-
-<br>
-
-<div align="center">
-
-*Feito para fins de estudo e prática de full-stack.* 💛
-
-</div>
+Projeto pessoal para praticar Quarkus e Angular de ponta a ponta. As imagens vêm do TMDB e ficam fixas no banco (migration V5, gerada por `scripts/buscar-imagens-tmdb.mjs`); o app não chama o TMDB em tempo de execução. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
